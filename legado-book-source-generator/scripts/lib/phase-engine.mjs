@@ -55,12 +55,15 @@ export function phaseNextCommand(runDir, phase, state = null) {
   return commands[phase] || "";
 }
 
-function phaseHints(runDir, phase, state = null) {
-  const readNext = state && sourceTarget(state) === "community-js" && ["generate", "validate"].includes(phase)
+export function phaseReadNext(phase, state = null) {
+  return state && sourceTarget(state) === "community-js" && ["generate", "validate"].includes(phase)
     ? ["references/community-app-mcp.md"]
     : PHASE_READ_NEXT[phase] || [];
+}
+
+function phaseHints(runDir, phase, state = null) {
   return {
-    readNext,
+    readNext: phaseReadNext(phase, state),
     nextCommand: phaseNextCommand(runDir, phase, state),
   };
 }
@@ -419,15 +422,6 @@ export function completePhase(phase, state, runDir) {
       );
     }
 
-    if ((state.loginFeatures.hasWebView || state.loginFeatures.hasWebJs) && source.ruleContent?.webJs) {
-      const wj = source.ruleContent.webJs;
-      if (!/sleep|setTimeout|setInterval|retry|while\s*\(/.test(wj)) {
-        structuralErrors.push(
-          "ruleContent.webJs 缺少轮询等待逻辑（无 java.sleep / while / retry）。CSR 页面的 DOM 在 JS 执行后才渲染，webJs 必须循环等待元素出现。参考 examples/pattern-api-webview-auth/ 的 webJs 写法。"
-        );
-      }
-    }
-
     if ((state.loginFeatures.hasWebView || state.loginFeatures.hasWebJs) && !source.respondTime) {
       structuralErrors.push("WebView 站点建议设置 respondTime: 180000（3 分钟），CSR 页面加载较慢。");
     }
@@ -485,7 +479,7 @@ export function moveToNext(fromPhase, state, runDir) {
   saveRunState(runDir, state);
 
   let authReminder = null;
-  if (next === "generate" || next === "validate") {
+  if (sourceTarget(state) === "legacy-json" && (next === "generate" || next === "validate")) {
     const authInfo = detectAuthFromAnalysis(runDir);
     if (authInfo.found) {
       const missing = Object.entries(authInfo.flags)
@@ -514,7 +508,7 @@ export function moveToNext(fromPhase, state, runDir) {
       "",
       "Android Probe 验证失败时的诊断顺序（不要直接说「已知限制」就跳过）：",
       "  a. 读 validator-report.json → steps[content].error 看具体错误",
-      "  b. 超时 → 增加 webJs 等待时间（java.sleep(3000)）",
+      "  b. 超时 → 检查目标章节 DOM 与加载请求；webJs 未就绪时返回 null，由 App 重试，不在网页线程调用 java.sleep。",
       "  c. 空内容 → webJs 选择器不对，用 Browser MCP snapshot 重新确认 DOM 结构",
       "  d. 401/403 → 需要 Cookie，提取并注入（见下方 Cookie 注入流程）",
       "  e. JS 报错 → 页面可能依赖特定 WebView API，检查兼容性",

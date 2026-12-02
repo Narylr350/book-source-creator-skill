@@ -37,7 +37,7 @@ node "<skill-dir>/scripts/bsg.mjs" status --run <run-dir>
 - `run --run <run-dir>`：可选的阶段助手；它会启动下一阶段，或自动记录当前目标的验证报告。
 - `app-mcp status [--url <mcp-url>] [--serial <adb-serial>]`：连接社区维护版阅读 App 的原生 MCP，检查协议、版本、工具和帮助资源；唯一在线 adb 设备会自动建立临时端口转发。
 - `app-mcp help-js [--url <mcp-url>] [--serial <adb-serial>]`：读取目标 App 当前版本的 `legado://help/jsHelp`；动态读取，不保存副本到 run。
-- `app-mcp validate-js --source <book-source.js> --keyword <关键词> [--report <file>] [--keep-source]`：通过目标 App 原生 MCP 保存、读回、调试并校验 JavaScript 单文件书源；默认验证后删除 App 内临时书源。
+- `app-mcp validate-js --source <book-source.js> --keyword <关键词> [--report <file>] [--keep-source] [--replace-existing]`：通过目标 App 原生 MCP 读回、调试并校验 JavaScript 单文件书源；只自动清理本次新建的临时源，已有不同脚本须明确确认替换。
 
 ## Windows / PowerShell 命令风险
 
@@ -60,7 +60,9 @@ node "<skill-dir>/scripts/bsg.mjs" status --run <run-dir>
 - **TLS 指纹**：validator 用 curl 发 HTTP 请求（非 OkHttp），避免 PC JVM 的 TLS 指纹被反爬识别。详见 `references/legado-source-behavior.md`。
 - **Browser MCP 前置**：生成任务开始前必须确认 Browser MCP 可用，并把浏览器打开目标站点作为第一项站点操作。未配置时，执行者先安装或配置；只有授权、客户端重启或更换支持浏览器工具的客户端需要本人操作时才暂停。通过页面、交互和网络请求完成四链路取证后，再填写站点事实并进入规则分析。
 
-## Android / WebView 快速配方
+## 传统 JSON 的 Android / WebView 快速配方
+
+本节用于 `legacy-json`。`community-js` 的动态正文、登录态和验证由目标 App MCP 处理，继续读取 `references/community-app-mcp.md`，不切换到 Probe。
 
 遇到登录态、`webView:true`、`webJs`、CSR 正文、入口验证码/反爬复核，或用户已连接真机/模拟器时：
 

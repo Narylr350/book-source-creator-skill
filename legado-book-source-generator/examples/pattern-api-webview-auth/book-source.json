@@ -1,44 +1,47 @@
-[{
-  "bookSourceComment": "novalpie — JSON API 搜索/详情/目录（匿名可用），正文 CSR 需 WebView + 登录态。v2: 修复 tocUrl 为 /api/novels/{{$.id}}/chapters，chapterUrl 改用 /book/{novelId}/{chapterId} 格式。App 实测通过。",
-  "bookSourceGroup": "网络小说",
-  "bookSourceName": "novalpie",
-  "bookSourceType": 0,
-  "bookSourceUrl": "https://novalpie.cc",
-  "customOrder": 3,
-  "enabled": true,
-  "enabledCookieJar": true,
-  "enabledExplore": false,
-  "header": "<js>\nvar cookie = java.getCookie('https://novalpie.cc');\nvar token = '';\nif (cookie) {\n  var match = cookie.match(/auth_token=([^;]+)/);\n  if (match) token = match[1];\n}\nJSON.stringify({\n  'User-Agent': 'Mozilla/5.0 (Linux; Android 11) AppleWebKit/537.36',\n  'Authorization': token ? 'Bearer ' + token : ''\n});\n</js>",
-  "loginUrl": "https://novalpie.cc/login",
-  "respondTime": 180000,
-  "ruleBookInfo": {
-    "author": "$.authorName",
-    "coverUrl": "$.photoUrl",
-    "intro": "$.description",
-    "kind": "$.tags[*]",
-    "name": "$.title",
-    "tocUrl": "/api/novels/{{$.id}}/chapters",
-    "wordCount": "$.wordCount"
-  },
-  "ruleContent": {
-    "content": "<js>result</js>",
-    "webJs": "var content = ''; var retry = 0; var chapterId = ''; try { var m = location.href.match(/[?&]chapter=(\\d+)/) || location.href.match(/#chapter-(\\d+)/) || location.href.match(/\\/(\\d+)(?:[?#]|$)/); chapterId = m ? m[1] : ''; } catch(e) {} while (!content && retry < 150) { var item = null; if (chapterId) item = document.querySelector('#chapter-' + chapterId + ', .chapter-item[data-chapter-id=\"' + chapterId + '\"], .chapter-item[data-id=\"' + chapterId + '\"]'); if (!item) item = document.querySelector('article.reader-content .chapter-item'); if (item) { var textEl = item.querySelector('div:not([class])'); if (textEl && textEl.innerHTML.length > 100) content = textEl.innerHTML; } if (!content) { java.sleep(200); retry++; } } content;"
-  },
-  "ruleSearch": {
-    "author": "$.author_name",
-    "bookList": "$.results[*]",
-    "bookUrl": "/api/novels/{{$.id}}/detail",
-    "coverUrl": "$.photo_url",
-    "intro": "$.spans",
-    "kind": "$.novel_type",
-    "name": "$.title",
-    "wordCount": "$.word_count"
-  },
-  "ruleToc": {
-    "chapterList": "$.data[*]",
-    "chapterName": "$.title",
-    "chapterUrl": "/book/{{$.novelId}}/{{$.id}},{\"webView\":true}"
-  },
-  "searchUrl": "/api/search/index.php?q={{key}}&page={{page}}&limit=20&scope=all&match_type=fuzzy&sort_by=relevance&sort_order=desc&adult_filter=all&max_word_count=10000000",
-  "weight": 0
-}]
+[
+  {
+    "bookSourceComment": "登录态与 WebView 示例：认证位于 localStorage；401 时同步 App 私有登录头。正文按章节 ID 提取，未就绪返回 null；保留图片并排除网页加载控件。社区版 3.26082823 实测，非永久可用承诺。",
+    "bookSourceGroup": "网络小说",
+    "bookSourceName": "novalpie",
+    "bookSourceType": 0,
+    "bookSourceUrl": "https://novalpie.cc",
+    "customOrder": 3,
+    "enabled": true,
+    "enabledCookieJar": true,
+    "enabledExplore": false,
+    "header": "{\"User-Agent\":\"Mozilla/5.0 (Linux; Android 11) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36\"}",
+    "loginUrl": "https://novalpie.cc/login",
+    "respondTime": 180000,
+    "ruleBookInfo": {
+      "author": "$.authorName",
+      "coverUrl": "$.photoUrl",
+      "intro": "$.description",
+      "kind": "$.tags[*]",
+      "name": "$.title",
+      "tocUrl": "/api/novels/{{$.id}}/chapters",
+      "wordCount": "$.wordCount"
+    },
+    "ruleContent": {
+      "content": "<js>result</js>",
+      "webJs": "(function () {\n    var match = location.pathname.match(/\\/book\\/\\d+\\/(\\d+)/) || location.search.match(/[?&]chapter=(\\d+)/);\n    if (!match) throw new Error('无法识别当前章节 ID');\n    var id = match[1];\n    var item = document.querySelector('#chapter-' + id + ', .chapter-item[data-chapter-id=\"' + id + '\"], .chapter-item[data-id=\"' + id + '\"]');\n    var text = item && item.querySelector('div:not([class])');\n    // 返回 null 由 App 重试；网页脚本不能调用 Rhino 的 java.sleep。\n    if (!text || !text.textContent.trim()) return null;\n    var content = text.cloneNode(true);\n    // 保留真实图片，去掉网页懒加载控件，避免把失败提示当成小说正文。\n    content.querySelectorAll('.loading-placeholder, .error-placeholder, script, style').forEach(function (node) { node.remove(); });\n    content.querySelectorAll('.image-wrapper').forEach(function (wrapper) {\n        var image = wrapper.querySelector('img');\n        if (image) {\n            var cleanImage = document.createElement('img');\n            cleanImage.setAttribute('src', image.src);\n            wrapper.replaceWith(cleanImage);\n        }\n    });\n    return content.innerHTML;\n})()"
+    },
+    "ruleSearch": {
+      "author": "$.author_name",
+      "bookList": "$.results[*]",
+      "bookUrl": "/api/novels/{{$.id}}/detail",
+      "coverUrl": "$.photo_url",
+      "intro": "$.spans",
+      "kind": "$.novel_type",
+      "name": "$.title",
+      "wordCount": "$.word_count"
+    },
+    "ruleToc": {
+      "chapterList": "$.data[*]",
+      "chapterName": "$.title",
+      "chapterUrl": "/book/{{$.novelId}}/{{$.id}},{\"webView\":true}"
+    },
+    "searchUrl": "/api/search/index.php?q={{key}}&page={{page}}&limit=20&scope=all&match_type=fuzzy&sort_by=relevance&sort_order=desc&adult_filter=all&max_word_count=10000000",
+    "weight": 0,
+    "loginCheckJs": "var response = result;\nif (response.code() === 401) {\n    // 网站登录态保存在 WebView localStorage；只在认证失败时同步并重试一次。\n    var token = java.webView(null, 'https://novalpie.cc/', \"localStorage.getItem('auth_token') || ''\");\n    token = token == null ? '' : String(token).trim();\n    if (!token || token === 'null') {\n        throw new Error('未取得网站登录态，请在本书源登录页面完成登录后重试');\n    }\n    source.putLoginHeader(JSON.stringify({Authorization: 'Bearer ' + token}));\n    java.getHeaderMap().putAll(source.getLoginHeaderMap());\n    response = java.getStrResponse();\n    if (response.code() === 401) {\n        source.removeLoginHeader();\n        throw new Error('网站登录态已失效，请在本书源登录页面重新登录');\n    }\n}\nresponse;"
+  }
+]

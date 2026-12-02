@@ -24,6 +24,14 @@
 
 部分站点（如刺猬猫）通过 TLS 握手特征（JA3）区分真实客户端和自动化工具。PC JVM 的 JSSE TLS 指纹与 Android BoringSSL 不同，会被识别为爬虫。validator 改用 curl（OpenSSL）发 HTTP 请求绕过此检测。书源规则不涉及 TLS——这是 validator 的运行环境问题，不是书源配置问题。
 
+## WebView 脚本的等待返回值
+
+社区版 `BackstageWebView.EvalJsRunnable.handleResult` 对 JavaScript 返回的 `null` 重试，按 200、400、600、800、1000ms 递增后保持 1000ms，超过重试上限报错。空字符串序列化为 `""`，属于有效结果，会立即结束等待。
+
+`webJs` 在网页环境运行，不等于 Rhino 执行环境。社区版 `3.26082823` 的 App 实测确认：DOM 未就绪时返回 `null` 可等待，调用 `java.sleep()` 则报 `java is not defined`。不要通过同步循环阻塞网页加载；最终仍需实际 App 验证。
+
+源码位置：[BackstageWebView.kt](https://github.com/LegadoTeam/legado/blob/master/app/src/main/java/io/legado/app/help/http/BackstageWebView.kt)。
+
 ## 记录原则
 
 - 没有源码或实现证据的经验不写入本文件。

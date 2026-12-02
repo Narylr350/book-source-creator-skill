@@ -69,8 +69,10 @@ Probe 运行在真实 Android WebView 上，比桌面 Browser 模式更接近阅
 
 App 配置了 Web/MCP 访问令牌时，在当前进程设置 `LEGADO_MCP_TOKEN`。令牌不写入 run 目录、issue、日志或调试包。AI 先选择可用连接并运行 `app-mcp status`；只有 App 服务未开启、需要本人提供令牌，或已选择 adb 路径但设备未授权、需要选择设备时才暂停。
 
-`validate-js` 会调用目标 App 的 `save_source`、`get_source`、`debug_source` 和 `check_source`，默认验证后删除 App 内临时书源。缺少 App MCP 时不使用本地 validator 替代 JavaScript 单文件书源验证。
+`validate-js` 会调用目标 App 的保存、读回、调试和校验工具，只自动清理本次新建的临时书源。已有相同脚本保留验证，已有不同内容须明确确认后使用 `--replace-existing`，替换后保留。缺少 App MCP 时不使用本地 validator 替代 JavaScript 单文件书源验证。
 
+
+## Android Probe 设备与网络准备（传统 JSON）
 
 `android --run` 会先统一电脑和模拟器的代理状态，并用中性 HTTPS 页面检查设备网络。本机 HTTP/HTTPS 代理和带可用 HTTP/mixed 监听端口的 TUN 可自动映射到模拟器；真机、SOCKS、带凭据代理或无法映射的 TUN 会明确停在网络配置步骤，不会把超时误判成目标站问题。
 

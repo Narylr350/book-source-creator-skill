@@ -23,7 +23,7 @@ function toolText(result) {
 }
 
 export class LegadoAppMcpClient {
-  constructor({ url, token, timeoutMs = 120000, fetchImpl = fetch }) {
+  constructor({ url, token, timeoutMs = 150000, fetchImpl = fetch }) {
     this.url = url;
     this.token = token;
     this.timeoutMs = timeoutMs;

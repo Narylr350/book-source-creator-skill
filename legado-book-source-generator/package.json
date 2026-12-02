@@ -1,6 +1,6 @@
 {
   "name": "legado-book-source-generator",
-  "version": "2.3.0",
+  "version": "2.3.1",
   "description": "Legado book source generation skill for traditional JSON and community JavaScript sources",
   "type": "module",
   "scripts": {

@@ -5,12 +5,12 @@
 ## 必须做
 
 - **WebView 必须写在 chapterUrl 上**。Legado 只看 chapterUrl 的 webView 选项。`ruleContent` 设了 webView 但 chapterUrl 没写 = 无效。正确写法：`/book/{{$.id}},{"webView":true}` 或 `href##$##,{"webView":true}`。
-- **webJs 必须有轮询等待**。CSR 页面 DOM 在 JS 执行后才出现。不用 `java.sleep()` 或 `while` 循环的 webJs 会拿空内容。
+- **webJs 与 Rhino 是两个运行环境**。在社区版阅读 `3.26082823` 实测中，网页脚本调用 `java.sleep()` 会报 `java is not defined`；DOM 未就绪时应返回 `null`，由 App 重试。空字符串会被当成有效返回值，不用于等待。对应源码位置是 `BackstageWebView.EvalJsRunnable.handleResult`。
 - **正文是 SSR 时就别用 webJs**。如果 HTML 里已经有正文（如 `#J_BookRead .chapter@textNodes`），直接用 CSS 选择器。webJs 在验证码页面空转会超时。
-- **登录态标准三件套**：`enabledCookieJar: true` + `loginUrl` + `<js>java.getCookie()</js>` 动态 header。header 不写死 Cookie。
+- **按站点实际存储位置读取登录态**。Cookie 为空不能证明网页未登录。本例的认证保存在 WebView localStorage 的 `auth_token`；请求返回 401 时，通过 `loginCheckJs` 同步至 App 私有登录头并只重试一次。正常请求复用登录头，不每次启动 WebView。示例不包含真实凭据。
 - **isVip 检测**：`@js:result.outerHtml().includes('icon-lock')`。防止用户点到付费章报错。
 - **JSON API 不需要 WebView**。搜索/详情/目录走 JSON API 的，不要在这些 URL 上加 webView——只加在 chapterUrl 上。
-- **用 Android Probe 原生登录**。桌面 Cookie 注入到手机 WebView 会被反爬识破。用 Probe 的 `/login` 端点在手机上原生登录，CookieManager 自动共享——环境一致不掉验证。
+- **验证环境与使用环境一致**。本例由社区版阅读内置登录页和 App MCP 验证；Probe 的 CookieJar 不代表 App 的 localStorage 状态。不要把桌面或 Probe 的登录状态直接当作 App 已登录证据。
 
 ## 不要做
 
@@ -20,4 +20,4 @@
 
 ## 登录优先级
 
-有 Android 设备 → Probe 原生登录 (`/login`)。无设备 → Browser MCP 登录 + Cookie 提取。前者环境一致不掉验证，后者可能被反爬识破。
+修复 App 内已有书源时，先检查该 App 的登录页状态及实际认证存储位置，再对照认证请求；只报告状态或键名，不导出凭据。生成任务仍按所选目标的验证后端执行。

@@ -138,6 +138,8 @@ node scripts\bsg.mjs app-mcp validate-js --source "<book-source.js>" --keyword "
 
 JavaScript 书源修改后先重新运行 `run --run "<run-dir>"` 更新合同检查，再重新执行 App 验证。旧报告不能复用。
 
+App 已有同地址但内容不同的书源时，确认替换后使用 `--replace-existing`；替换后始终保留。已有相同脚本只验证、不删除，默认清理仅限本次新建的临时源。局域网地址建议通过当前进程的 `LEGADO_MCP_URL` 提供，单次 `--url` 不会被后续命令记住。
+
 ## 结果状态说明
 
 - passed：validator 全链路通过（search→detail→toc→content）

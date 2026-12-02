@@ -3,33 +3,23 @@
   "category": "login-required",
   "sourceFile": "novalpie-com.json",
   "sourceUrl": "https://novalpie.cc",
-  "keyword": "凡人修仙传",
+  "keyword": "魔女",
   "mode": "http",
   "expected": {
     "search": {
-      "status": "success"
-    },
-    "detail": {
-      "status": "success"
-    },
-    "toc": {
-      "status": "success"
-    },
-    "content": {
       "status": "error",
-      "note": "HTTP 匿名模式预期停在 WebView/登录态边界；登录态正文需 Android Probe 或 App 手动复核"
+      "note": "匿名搜索返回 401 未登录；不能据此判定选择器失效或标为匿名可用"
     }
   },
-  "note": "novalpie 是登录态 + WebView 回归源。自动 case 只验证匿名结构链路和正文边界，登录态 passed 才能标可用。手动测试流程见 manualTest 字段。",
+  "note": "此站登录态位于 App WebView localStorage。Cookie 为空不代表网页未登录；本地 validator 不替代 App 私有登录头及 WebView 验收。",
   "manualTest": {
-    "description": "novalpie 需要登录态验证",
+    "description": "在目标阅读 App 中验收现有登录态",
     "steps": [
-      "1. 启动 validator",
-      "2. 匿名跑 /api/debug/run → 预期 finalStatus=anonymous_candidate",
-      "3. 获取登录 Cookie（Browser MCP 或手动登录）",
-      "4. POST /api/cookie/set 注入 Cookie",
-      "5. 再跑 /api/debug/run → 预期 finalStatus=passed + sessionMode=authenticated",
-      "6. 检查 content 不为空、不是登录墙、不是串章"
+      "1. 在该书源的内置登录页完成网站登录",
+      "2. 运行 App debug_source 搜索魔女，确认有结果",
+      "3. 确认详情、目录和指定章节正文均成功",
+      "4. 检查日志无 java is not defined，正文无图片加载占位提示且保留图片链接",
+      "5. 使用另一关键词和相邻章节复测，再运行 App check_source"
     ]
   }
 }

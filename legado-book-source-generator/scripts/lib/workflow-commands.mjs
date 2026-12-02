@@ -9,7 +9,7 @@ import {
 } from "./state.mjs";
 import {
   PHASE_ORDER, currentPhaseIndex, startPhase, completePhase,
-  checkEnvironment, checkAdb, PHASE_READ_NEXT, phaseNextCommand,
+  checkEnvironment, checkAdb, PHASE_READ_NEXT, phaseNextCommand, phaseReadNext,
 } from "./phase-engine.mjs";
 import { cmdRecordValidation } from "./validation-commands.mjs";
 import {
@@ -161,7 +161,7 @@ export function cmdStatus(args) {
     pending,
     inProgress: inProgress ? inProgress.phase : null,
     nextAction,
-    readNext: PHASE_READ_NEXT[currentPhase] || [],
+    readNext: phaseReadNext(currentPhase, state),
     nextCommand: pendingUserAction
       ? pendingUserActionCommand(runDir, pendingUserAction.type)
       : phaseNextCommand(runDir, currentPhase, state),
@@ -369,7 +369,7 @@ function instructionForPhase(current, state, runDir) {
         ...recorded,
         currentPhase: "validate",
         nextAction: recorded.shouldRetry ? recorded.nextAction : "run_command",
-        readNext: PHASE_READ_NEXT.validate,
+        readNext: phaseReadNext("validate", state),
         message: `${recorded.message}\nrun 已自动记录 ${path.basename(sourceReportPath(runDir, state))}。继续运行 bsg run。`,
         nextCommand: recorded.nextCommand || runAgainCommand(runDir),
       };
@@ -378,7 +378,7 @@ function instructionForPhase(current, state, runDir) {
       ok: true,
       currentPhase: "validate",
       nextAction: "run_command",
-      readNext: PHASE_READ_NEXT.validate,
+      readNext: phaseReadNext("validate", state),
       message: sourceTarget(state) === "community-js" ? "运行社区版 App MCP 验证；完成后继续运行 bsg run。" : "运行真实 validator；完成后继续运行 bsg run。",
       nextCommand: phaseNextCommand(runDir, "validate", state),
     };

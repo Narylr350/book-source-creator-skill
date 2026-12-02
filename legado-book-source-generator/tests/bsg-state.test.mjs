@@ -3174,6 +3174,21 @@ describe("run response fields", () => {
     await fs.rm(tmpDir, { recursive: true, force: true });
   });
 
+  it("accepts WebView scripts that return null for App-managed waiting", async () => {
+    const tmpDir = await makeTmpDir();
+    const runDir = await initRun(tmpDir);
+    await runToGenerate(tmpDir, runDir);
+    await writeValidSource(tmpDir, {
+      ruleToc: { chapterList: "$.chapters", chapterName: "$.title", chapterUrl: '{{$.url}},{"webView":true}' },
+      ruleContent: { content: "<js>result</js>", webJs: "document.querySelector('#chapter')?.innerHTML || null" },
+      respondTime: 180000,
+    });
+    const result = await runBsg(["run", "--run", runDir]);
+    assert.equal(result.ok, true);
+    assert.equal(result.currentPhase, "validate");
+    await fs.rm(tmpDir, {recursive:true, force:true});
+  });
+
   it("run generate to validate response has readNext", async () => {
     const tmpDir = await makeTmpDir();
     const runDir = await initRun(tmpDir);

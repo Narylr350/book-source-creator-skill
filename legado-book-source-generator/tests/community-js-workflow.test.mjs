@@ -151,16 +151,22 @@ describe("community-js workflow", () => {
     assert.match(invalid.error, /缺少 search\(\) 函数/);
 
     await fs.writeFile(initialized.outputs.sourceArtifact, VALID_JS, "utf8");
+    await fs.writeFile(path.join(initialized.runDir, "analysis.md"), "# 分析\n正文由 App 执行 WebView / webJs。\n", "utf8");
     const validated = await runBsg(["run", "--run", initialized.runDir]);
     assert.equal(validated.currentPhase, "validate");
     assert.equal(validated.nextAction, "run_app_mcp_validation");
     assert.deepEqual(validated.readNext, ["references/community-app-mcp.md"]);
     assert.match(validated.nextCommand, /app-mcp validate-js/);
     assert.doesNotMatch(validated.nextCommand, / validate --run /);
+    assert.equal(validated.authReminder, undefined);
 
     const ruleCheck = JSON.parse(await fs.readFile(path.join(initialized.runDir, "rule-check.json"), "utf8"));
     assert.equal(ruleCheck.status, "passed");
     assert.equal(ruleCheck.sourceFormat, "community_js");
+    const status = await runBsg(["status", "--run", initialized.runDir]);
+    assert.deepEqual(status.readNext, ["references/community-app-mcp.md"]);
+    const awaitingReport = await runBsg(["run", "--run", initialized.runDir]);
+    assert.deepEqual(awaitingReport.readNext, ["references/community-app-mcp.md"]);
   });
 
   it("rechecks a repaired JavaScript source and ignores the stale App report", async () => {

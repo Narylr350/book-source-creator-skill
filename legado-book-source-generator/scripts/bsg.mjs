@@ -72,7 +72,7 @@ function printUsage() {
       "  node \"<skill-dir>/scripts/bsg.mjs\" validator-stop",
       "  node \"<skill-dir>/scripts/bsg.mjs\" app-mcp status [--url <mcp-url>] [--serial <adb-serial>]",
       "  node \"<skill-dir>/scripts/bsg.mjs\" app-mcp help-js [--url <mcp-url>] [--serial <adb-serial>]",
-      "  node \"<skill-dir>/scripts/bsg.mjs\" app-mcp validate-js --source <book-source.js> --keyword <关键词> [--report <file>] [--keep-source]",
+      "  node \"<skill-dir>/scripts/bsg.mjs\" app-mcp validate-js --source <book-source.js> --keyword <关键词> [--report <file>] [--keep-source] [--replace-existing]",
     ].join("\n")
   );
 }

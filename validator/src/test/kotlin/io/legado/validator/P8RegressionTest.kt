@@ -164,9 +164,11 @@ class P8RegressionTest {
         assertEquals("https://novalpie.cc", source.bookSourceUrl)
         assertTrue(source.enabledCookieJar == true, "novalpie should require CookieJar")
         assertEquals("https://novalpie.cc/login", source.loginUrl)
-        assertTrue(source.header?.contains("Authorization") == true, "novalpie should derive Authorization header")
-        assertTrue(source.getContentRule().webJs?.contains("reader-content") == true, "novalpie should use webJs reader content extraction")
-        assertTrue(source.getTocRule().chapterUrl?.contains("/reader?novel=") == true, "novalpie should use reader route")
+        assertTrue(source.loginCheckJs?.contains("localStorage.getItem('auth_token')") == true, "novalpie should use the WebView login state")
+        assertTrue(source.loginCheckJs?.contains("putLoginHeader") == true, "novalpie should keep credentials in the App login header")
+        assertTrue(source.getContentRule().webJs?.contains("#chapter-") == true, "novalpie should extract the requested chapter")
+        assertFalse(source.getContentRule().webJs?.contains("java.sleep(") == true, "browser scripts cannot call Rhino sleep")
+        assertTrue(source.getTocRule().chapterUrl?.contains("/book/") == true, "novalpie should use the observed book route")
         assertTrue(source.getTocRule().chapterUrl?.contains("\"webView\":true") == true, "novalpie chapters should require WebView")
     }
 

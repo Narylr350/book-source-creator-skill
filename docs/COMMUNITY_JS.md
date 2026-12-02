@@ -51,23 +51,24 @@ App MCP 是 JavaScript 单文件书源的验证后端。本地 validator、Brows
 node "<skill-dir>/scripts/bsg.mjs" init "https://example.com" --cwd "<工作目录>" --target community-js
 ```
 
-局域网直连并确认 App 能力：
-
-```powershell
-node "<skill-dir>/scripts/bsg.mjs" app-mcp status --url "http://<设备IP>:1236/mcp"
-node "<skill-dir>/scripts/bsg.mjs" app-mcp help-js --url "http://<设备IP>:1236/mcp"
-```
-
-也可以设置环境变量，后续命令会复用该地址：
+局域网连接时，在同一个终端或 AI 工具进程设置地址，后续命令统一复用：
 
 ```powershell
 $env:LEGADO_MCP_URL = "http://<设备IP>:1236/mcp"
 node "<skill-dir>/scripts/bsg.mjs" app-mcp status
+node "<skill-dir>/scripts/bsg.mjs" app-mcp help-js
 ```
 
-局域网不可达或只通过 USB 连接时，直接运行命令会使用唯一在线 adb 设备建立临时转发：
+也可以每次传入 `--url`；这个参数只作用于当前命令，不保存地址：
 
 ```powershell
+node "<skill-dir>/scripts/bsg.mjs" app-mcp status --url "http://<设备IP>:1236/mcp"
+```
+
+未设置 `LEGADO_MCP_URL` 且不传 `--url` 时，命令使用唯一在线 adb 设备建立临时转发。切换到 USB 前先清除当前终端的局域网地址：
+
+```powershell
+Remove-Item Env:LEGADO_MCP_URL -ErrorAction SilentlyContinue
 node "<skill-dir>/scripts/bsg.mjs" app-mcp status
 ```
 
@@ -77,7 +78,13 @@ node "<skill-dir>/scripts/bsg.mjs" app-mcp status
 node "<skill-dir>/scripts/bsg.mjs" app-mcp status --serial "<adb-serial>"
 ```
 
-生成脚本后运行 App 验证：
+完成观察、评估与分析并生成脚本后，运行 `run`，按返回的下一步推进，直到当前脚本通过 JavaScript 合同检查、进入 App 验证阶段：
+
+```powershell
+node "<skill-dir>/scripts/bsg.mjs" run --run "<工作目录>/runs/<网站名>"
+```
+
+然后运行 App 验证：
 
 ```powershell
 node "<skill-dir>/scripts/bsg.mjs" app-mcp validate-js `
@@ -86,7 +93,9 @@ node "<skill-dir>/scripts/bsg.mjs" app-mcp validate-js `
   --report "<工作目录>/runs/<网站名>/app-mcp-report.json"
 ```
 
-默认会在验证结束后删除 App 内的临时书源。需要保留到 App 继续检查时增加 `--keep-source`：
+默认只删除本次新建的临时书源。App 已有相同脚本时，直接验证并保留；已有同地址但内容不同的书源时，不会自动覆盖。
+
+确认替换已有书源后增加 `--replace-existing`；替换后始终保留，即使验证失败也不自动删除。新建书源需要保留时增加 `--keep-source`：
 
 ```powershell
 node "<skill-dir>/scripts/bsg.mjs" app-mcp validate-js --source "<book-source.js>" --keyword "<测试关键词>" --report "<app-mcp-report.json>" --keep-source
